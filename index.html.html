@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N5 助詞填空大挑戰</title>
+<style>
+:root{--bg:#fdf6f3;--card:#fff;--ink:#3b3a4a;--sub:#7a7889;--pink:#f08ca8;--pinkl:#fde4ec;--mint:#4cb89a;--mintl:#dff5ec;--red:#e2647a;--redl:#fde1e6;--line:#f0dfe5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241f27;--card:#322b36;--ink:#f3edf2;--sub:#b9b0bd;--pinkl:#4a2f3a;--mintl:#23443b;--redl:#4d2a33;--line:#473d4c}}
+:root[data-theme="dark"]{--bg:#241f27;--card:#322b36;--ink:#f3edf2;--sub:#b9b0bd;--pinkl:#4a2f3a;--mintl:#23443b;--redl:#4d2a33;--line:#473d4c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+.wrap{width:100%;max-width:620px}
+h1{font-size:1.3rem;text-align:center;color:var(--pink);margin:6px 0 14px;letter-spacing:.05em}
+.card{background:var(--card);border-radius:24px;padding:22px 18px;box-shadow:0 6px 24px rgba(240,140,168,.18);border:1px solid var(--line)}
+.bar{height:10px;background:var(--pinkl);border-radius:9px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:9px;transition:width .4s}
+.meta{display:flex;justify-content:space-between;color:var(--sub);font-size:.95rem;margin-bottom:14px}
+.hint{color:var(--sub);font-size:1rem;margin:0 0 10px}
+.sent{font-size:clamp(1.7rem,6.5vw,2.3rem);line-height:2.3;text-align:center;margin:10px 0 20px;font-weight:500}
+rt{font-size:.45em;color:var(--sub)}
+.slot{display:inline-block;min-width:2.2em;border-bottom:3px solid var(--pink);text-align:center;color:var(--pink);font-weight:700;line-height:1.3}
+.slot.ok{color:var(--mint);border-color:var(--mint)}
+.slot.ng{color:var(--red);border-color:var(--red)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{font:inherit;font-size:clamp(1.3rem,5.5vw,1.8rem);padding:14px 2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;cursor:pointer;white-space:nowrap}
+.opt small{font-size:.55em;color:var(--sub);margin-right:3px}
+.opt:active{transform:scale(.96)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--mintl);border-color:var(--mint)}
+.opt.ng{background:var(--redl);border-color:var(--red)}
+.fb{display:none;margin-top:18px;border-radius:18px;padding:16px}
+.fb.ok{background:var(--mintl);display:block}
+.fb.ng{background:var(--redl);display:block}
+.fb h2{margin:0 0 8px;font-size:1.4rem}
+.fb.ok h2{color:var(--mint)}.fb.ng h2{color:var(--red)}
+.full{font-size:1.35rem;line-height:2.1;margin:4px 0}
+.zh{margin:4px 0;font-size:1rem;line-height:1.7}
+.btn{font:inherit;display:block;width:100%;margin-top:14px;padding:14px;font-size:1.15rem;font-weight:700;color:#fff;background:var(--pink);border:0;border-radius:16px;cursor:pointer}
+.end{text-align:center}
+.score{font-size:4rem;font-weight:800;color:var(--pink);margin:6px 0}
+.score span{font-size:1.2rem;color:var(--sub)}
+.stars{font-size:1.8rem;letter-spacing:.2em}
+.msg{font-size:1.15rem;line-height:1.8;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🌸 N5 助詞填空大挑戰</h1>
+<div class="card" id="app"></div>
+</div>
+<script>
+// {} = 助詞挖空處；ruby 為振假名
+var Q=[
+{s:'<ruby>私<rt>わたし</rt></ruby>{}<ruby>学生<rt>がくせい</rt></ruby>です。',a:'は',o:['は','を','で','へ'],h:'我是學生。',e:'「は」標示句子的主題（話題），「AはBです」＝「A是B」。注意「は」當助詞時讀作「わ」。'},
+{s:'<ruby>毎朝<rt>まいあさ</rt></ruby>、パン{}<ruby>食<rt>た</rt></ruby>べます。',a:'を',o:['に','へ','と','を'],h:'每天早上吃麵包。',e:'「を」標示動作的對象（受詞），「食べます」的對象是「パン」。'},
+{s:'<ruby>図書館<rt>としょかん</rt></ruby>{}<ruby>本<rt>ほん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>みます。',a:'で',o:['で','に','へ','を'],h:'在圖書館看書。',e:'「で」標示動作進行的場所。「読む」是動作動詞，所以用「で」而不是「に」。'},
+{s:'<ruby>七時<rt>しちじ</rt></ruby>{}<ruby>起<rt>お</rt></ruby>きます。',a:'に',o:['に','で','を','と'],h:'七點起床。',e:'「に」接在具體的時間點之後，表示動作發生的時間。'},
+{s:'<ruby>学校<rt>がっこう</rt></ruby>{}<ruby>行<rt>い</rt></ruby>きます。',a:'へ',o:['を','へ','が','の'],h:'去學校。',e:'「へ」表示移動的方向（發音為「え」）。「行く」「来る」「帰る」常搭配「へ」。（也可用「に」，但本題選項中只有「へ」正確。）'},
+{s:'<ruby>友達<rt>ともだち</rt></ruby>{}<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>ます。',a:'と',o:['を','で','と','へ'],h:'和朋友一起看電影。',e:'「と」表示「一起做動作的對象」，相當於中文的「和～」。'},
+{s:'これは<ruby>私<rt>わたし</rt></ruby>{}<ruby>本<rt>ほん</rt></ruby>です。',a:'の',o:['を','に','の','で'],h:'這是我的書。',e:'「の」連接兩個名詞，表示所屬，「私の本」＝「我的書」。'},
+{s:'わたしはりんご{}<ruby>好<rt>す</rt></ruby>きです。',a:'が',o:['が','を','で','へ'],h:'我喜歡蘋果。',e:'表示喜好、能力的「好き」「嫌い」「上手」等形容動詞，對象要用「が」，不用「を」。'},
+{s:'バス{}<ruby>会社<rt>かいしゃ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。',a:'で',o:['を','と','で','が'],h:'搭公車去公司。',e:'「で」也可表示手段、工具、交通方式，例：バスで、電車で、はしで。'},
+{s:'<ruby>母<rt>はは</rt></ruby>{}<ruby>電話<rt>でんわ</rt></ruby>をします。',a:'に',o:['で','の','を','に'],h:'打電話給媽媽。',e:'「に」標示動作的對象（給～、對～），如「電話をする」「手紙を書く」「あげる」的接收者。'}
+];
+var app=document.getElementById('app'),i=0,score=0,answered=false;
+function shuffle(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t}return a}
+function slot(c,t){return '<span class="slot '+(c||'')+'">'+(t||'&nbsp;&nbsp;')+'</span>'}
+function show(){
+  answered=false;var q=Q[i],L='ABCD';
+  var opts=shuffle(q.o).map(function(p,n){return '<button class="opt" data-p="'+p+'"><small>'+L[n]+'</small>'+p+'</button>'}).join('');
+  app.innerHTML='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div>'+
+  '<div class="meta"><span>第 '+(i+1)+' / '+Q.length+' 題</span><span>得分 '+score+'</span></div>'+
+  '<p class="hint">💡 '+q.h+'</p>'+
+  '<div class="sent" id="sent">'+q.s.replace('{}','（'+slot()+'）')+'</div>'+
+  '<div class="opts">'+opts+'</div><div class="fb" id="fb"></div>';
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'),function(b){b.onclick=function(){pick(b)}});
+}
+function pick(b){
+  if(answered)return;answered=true;
+  var q=Q[i],p=b.getAttribute('data-p'),ok=p===q.a;
+  if(ok)score+=10;
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'),function(x){
+    x.disabled=true;
+    if(x.getAttribute('data-p')===q.a)x.classList.add('ok');
+  });
+  if(!ok)b.classList.add('ng');
+  document.getElementById('sent').innerHTML=q.s.replace('{}','（'+slot(ok?'ok':'ng',p)+'）');
+  var fb=document.getElementById('fb');fb.className='fb '+(ok?'ok':'ng');
+  fb.innerHTML='<h2>'+(ok?'⭕ 正解！':'❌ ざんねん！')+'</h2>'+
+  (ok?'':'<p class="zh">正確答案：<b>'+q.a+'</b></p>')+
+  '<div class="full">'+q.s.replace('{}','<b>'+q.a+'</b>')+'</div>'+
+  '<p class="zh">📖 '+q.e+'</p>'+
+  '<button class="btn" id="nx">'+(i<Q.length-1?'次へ ➜':'看結果 🌸')+'</button>';
+  document.getElementById('nx').onclick=function(){i++;i<Q.length?show():end()};
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function end(){
+  var m,st;
+  if(score===100){st='🌸🌸🌸🌸🌸';m='太厲害了！全部答對，助詞完全難不倒你！'}
+  else if(score>=80){st='🌸🌸🌸🌸';m='很棒喔！只差一點點就滿分了，繼續保持！'}
+  else if(score>=60){st='🌸🌸🌸';m='不錯的成績！再複習一下錯的題目，就會更穩了。'}
+  else if(score>=40){st='🌸🌸';m='有進步空間，別灰心！把解析再看一遍，下次一定更好。'}
+  else{st='🌸';m='沒關係，剛開始都是這樣！先熟記「は・を・に・で」的基本用法再來挑戰吧！'}
+  app.innerHTML='<div class="end"><div class="bar"><i style="width:100%"></i></div><p class="hint">挑戰結束！</p><div class="score">'+score+'<span> / 100 分</span></div><div class="stars">'+st+'</div><p class="msg">'+m+'</p><button class="btn" id="again">もう一度 🔁 再玩一次</button></div>';
+  document.getElementById('again').onclick=function(){i=0;score=0;show()};
+}
+show();
+</script>
+</body>
+</html>
